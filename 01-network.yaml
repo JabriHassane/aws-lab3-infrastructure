@@ -1,0 +1,56 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Lab 3 - VPC avec Subnets Public/Privé et NAT Gateway'
+
+Resources:
+  # 1. Le VPC
+  Lab3VPC:
+    Type: AWS::EC2::VPC
+    Properties:
+      CidrBlock: 10.0.0.0/16
+      EnableDnsSupport: true
+      EnableDnsHostnames: true
+      Tags:
+        - Key: Name
+          Value: Lab3-VPC
+
+  # 2. Les Gateways
+  InternetGateway:
+    Type: AWS::EC2::InternetGateway
+
+  VPCGatewayAttachment:
+    Type: AWS::EC2::VPCGatewayAttachment
+    Properties:
+      VpcId: !Ref Lab3VPC
+      InternetGatewayId: !Ref InternetGateway
+
+  # 3. Subnets
+  PublicSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Lab3VPC
+      CidrBlock: 10.0.1.0/24
+      MapPublicIpOnLaunch: true
+      AvailabilityZone: us-east-1a
+      Tags:
+        - Key: Name
+          Value: Lab3-Public-Subnet
+
+  PrivateSubnet:
+    Type: AWS::EC2::Subnet
+    Properties:
+      VpcId: !Ref Lab3VPC
+      CidrBlock: 10.0.2.0/24
+      AvailabilityZone: us-east-1a
+      Tags:
+        - Key: Name
+          Value: Lab3-Private-Subnet
+
+Outputs:
+  VpcId:
+    Value: !Ref Lab3VPC
+    Export:
+      Name: Lab3VPC-ID
+  PublicSubnetId:
+    Value: !Ref PublicSubnet
+    Export:
+      Name: Lab3PublicSubnet-ID

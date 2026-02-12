@@ -1,0 +1,47 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Resources:
+  # 1. Security Group pour la WebApp (Accès Public)
+  WebAppSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Autorise HTTP, HTTPS et SSH
+      VpcId: !ImportValue Lab3VPC-ID
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 80
+          ToPort: 80
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 443
+          ToPort: 443
+          CidrIp: 0.0.0.0/0
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          CidrIp: 0.0.0.0/0 # En prod, on mettrait ton IP ici
+
+  # 2. Security Group pour la Database (Accès Privé)
+  DatabaseSG:
+    Type: AWS::EC2::SecurityGroup
+    Properties:
+      GroupDescription: Autorise MySQL seulement depuis WebAppSG
+      VpcId: !ImportValue Lab3VPC-ID
+      SecurityGroupIngress:
+        - IpProtocol: tcp
+          FromPort: 3306
+          ToPort: 3306
+          SourceSecurityGroupId: !Ref WebAppSG # <-- C'est ici la magie !
+        - IpProtocol: tcp
+          FromPort: 22
+          ToPort: 22
+          SourceSecurityGroupId: !Ref WebAppSG # Accès SSH uniquement via le Bastion (WebApp)
+
+Outputs:
+  WebAppSGId:
+    Value: !Ref WebAppSG
+    Export:
+      Name: Lab3WebAppSG-ID
+  DatabaseSGId:
+    Value: !Ref DatabaseSG
+    Export:
+      Name: Lab3DatabaseSG-ID
